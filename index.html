@@ -105,9 +105,9 @@ function applySh(sh){const w=gw();if(!w||!w.vtmShared||!sh)return;
 async function sync(){if(busy){again=true;return}busy=true;
   try{await push();await pushSh();await pull();refresh();mark('Історія: '+hist().length+' ігор · '+hm(Date.now()),1)}
   catch(e){mark('Немає зв’язку з історією',0)}finally{busy=false;if(again){again=false;setTimeout(sync,300)}}}
-let tm=null;addEventListener('storage',e=>{if(e.key===HK){clearTimeout(tm);tm=setTimeout(sync,150)}else if(e.key===MK||(e.key||'').startsWith(CPK)){clearTimeout(tm);tm=setTimeout(sync,1200)}});
+let tm=null;addEventListener('storage',e=>{if(e.key===HK){clearTimeout(tm);tm=setTimeout(sync,150)}else if(e.key===MK||(e.key||'').startsWith(CPK)){clearTimeout(tm);tm=setTimeout(sync,500)}});
 fr.addEventListener('load',sync);
 addEventListener('focus',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
-(function loop(){setTimeout(()=>{sync();loop()},document.hidden?30000:2500)})();
+(function loop(){setTimeout(()=>{sync();loop()},document.hidden?15000:1500)})();
 </script>
 </body></html>

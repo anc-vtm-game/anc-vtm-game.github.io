@@ -34,9 +34,12 @@ function pack(g){
 }
 const QK='vtm-delq-v1';let busy=false,again=false,ver='',dirty=false;
 /* ігри, які були в спільній історії, а тепер зникли з цього браузера, = видалені тут */
-function scanDel(){const s=J(SK,{}),a=hist(),q=J(QK,[]);let ch=0;
-  for(const id of Object.keys(s))if(!a.some(g=>g.id===id)){if(!q.includes(id))q.push(id);delete s[id];ch++}
-  if(ch){W(SK,s);W(QK,q)}return q}
+function scanDel(){const s=J(SK,{}),a=hist(),q=J(QK,[]);
+  const miss=Object.keys(s).filter(id=>!a.some(g=>g.id===id));
+  if(!miss.length)return q;
+  /* у грі видаляють по одній грі; якщо зникло багато одразу (очищення браузера тощо), для всіх не видаляємо */
+  if(miss.length<=2)miss.forEach(id=>{if(!q.includes(id))q.push(id)});
+  miss.forEach(id=>delete s[id]);W(SK,s);W(QK,q);ver='';return q}
 async function push(){
   const q=scanDel(),s=J(SK,{}),out=hist().filter(g=>g.teams&&g.teams.length&&s[g.id]!==g.upd);
   if(!out.length&&!q.length)return 0;

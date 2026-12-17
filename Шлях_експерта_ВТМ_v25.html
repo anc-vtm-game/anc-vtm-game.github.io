@@ -210,6 +210,26 @@ html:not(.neu) #home.hvB{background:linear-gradient(180deg,#0b1a36 0%,#132d58 50
 .endask b{display:block;font-size:22px;margin:10px 0 6px}.endask p{margin:0 0 18px;color:var(--mut,#5b6b7a);line-height:1.45}
 .endask .eaI{width:56px;height:56px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:#fff1cc;color:#c98a00}.endask .eaI svg{width:28px;height:28px}
 .endask .eaB{display:flex;gap:10px;justify-content:center}.endask .eaB .btn{flex:1}
+.hbhead{display:flex;align-items:center;gap:14px;margin-bottom:16px}.hbhead h1{margin:0}.hbsp{flex:1}
+.hbmore{position:relative}.hbic{width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:22px;font-weight:800;line-height:1;padding:0}
+.hbmenu{position:absolute;right:0;top:52px;background:#fff;border:2px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(10,40,70,.14);padding:6px;z-index:5;display:flex;flex-direction:column;min-width:210px}
+.hbmenu button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:10px;font-weight:600;font-size:15px}.hbmenu button:hover{background:#f0f4f8}
+.hbfil{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}.hbfil #hq{flex:1 1 220px;max-width:320px}.hbfil select{min-width:170px}
+.hbfil input,.hbfil select{height:46px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:#fff}
+.hbdate{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:0 6px 0 12px;height:46px}.hbdate.on{border-color:var(--blue)}
+.hbdate span{font-size:14px;color:var(--muted)}.hbdate input{border:0!important;height:40px!important;padding:0 4px!important}.hbdate button{border:0;background:#eef2f7;border-radius:8px;width:28px;height:28px;font-size:18px;line-height:1;padding:0}
+.hbchips{display:flex;gap:8px;flex-wrap:wrap}.hbchip{padding:9px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:600;font-size:14px}.hbchip.on{background:#13202e;color:#fff;border-color:#13202e}
+.hbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.hbcard{position:relative;background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 18px 14px;cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s}
+.hbcard:hover,.hbcard:focus-visible{border-color:var(--blue);box-shadow:0 8px 22px rgba(10,60,100,.10);outline:none}
+.hbx{position:absolute;left:10px;top:10px;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:#fff;color:#7a8796;font-size:19px;font-weight:700;line-height:1;padding:0;display:grid;place-items:center;opacity:.85;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.hbx:hover{background:#d22c2c;border-color:#d22c2c;color:#fff;opacity:1}
+.hbch{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding-left:30px}.hbdt{display:flex;gap:10px;align-items:center}.hbdt b{font-size:34px;font-weight:800;line-height:1}.hbdt span{font-size:12px;color:var(--muted);line-height:1.3}
+.hbwn{display:flex;align-items:center;gap:8px;margin:12px 0 8px;font-size:17px;background:#fff7d6;border-radius:12px;padding:8px 10px}.hbwn svg{width:20px;height:20px;flex:none;color:#e0a800}.hbwn .hbpts{margin-left:auto;font-weight:800;font-size:20px}
+.hbcard.stop .hbwn,.hbcard.live .hbwn{background:#f2f4f7}.hbmut{color:var(--muted)}
+.hbpod{display:flex;flex-direction:column;gap:4px;font-size:14px}.hbpod>div{display:flex;align-items:center;gap:6px;color:#33414f}.hbpod i{width:10px;height:10px;border-radius:50%;background:var(--tc);flex:none}.hbpl{width:16px;color:#a0acb9;font-weight:700}
+.hbft{margin-top:10px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+.endask .eaI.hdi{background:#fde4e4;color:#d22c2c}.endask .hdy{background:#d22c2c!important;color:#fff!important;border-color:#d22c2c!important}
 @keyframes garl{50%{filter:drop-shadow(0 0 1px rgba(255,230,140,.3)) brightness(.75)}}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:84}
 .top button#snowBtn[aria-pressed=false]{opacity:.7}
@@ -715,7 +735,7 @@ body{overflow:auto}
 
 <section id="end" class="scr" hidden></section>
 
-<section id="hist" class="scr" hidden><div class="wrap" id="histw"></div><input type="file" id="hFile" accept=".json,application/json" hidden></section>
+<div class="modal" id="hDelAsk" hidden><div class="box endask" role="alertdialog" aria-labelledby="hDelT"><div class="eaI hdi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></div><b id="hDelT">Видалити гру?</b><p id="hDelP">Гру буде видалено з історії в усіх ведучих. Повернути її не вийде.</p><div class="eaB"><button class="btn ghost" id="hDelNo">Скасувати</button><button class="btn y hdy" id="hDelYes">Видалити</button></div></div></div><section id="hist" class="scr" hidden><div class="wrap" id="histw"></div><input type="file" id="hFile" accept=".json,application/json" hidden></section>
 
 <div class="drawer" id="mod" hidden></div>
 <div class="modal" id="endAsk" hidden><div class="box endask" role="alertdialog" aria-labelledby="endAskT"><div class="eaI" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22V3"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg></div><b id="endAskT">Завершити гру?</b><p>Буде показано підсумки й переможців. Повернутися до гри після цього не вийде.</p><div class="eaB"><button class="btn ghost" id="endNo">Скасувати</button><button class="btn y" id="endYes">Завершити гру</button></div></div></div><div class="modal" id="rules" hidden>
@@ -4850,7 +4870,7 @@ document.addEventListener('click',e=>{
 });
 function mddAddNow(){const v=($('#mddIn')?.value||'').trim().replace(/\s+/g,' ');if(!v){$('#mddIn')?.focus();return}
   const a=mods();if(!a.some(x=>x.toLowerCase()===v.toLowerCase()))a.push(v);modsSave(a);S.draft.mod=v;save();mddOpen=false;mddEdit=false;rMdd()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){const ea=$('#endAsk');if(ea&&!ea.hidden)ea.hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const ea=$('#endAsk');if(ea&&!ea.hidden)ea.hidden=true;const hd=$('#hDelAsk');if(hd&&!hd.hidden){hd.hidden=true;hDelId=null}}if(e.key==='Enter'&&e.target&&e.target.dataset&&e.target.dataset.hcard){e.target.click()}});
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='mddIn'&&e.key==='Enter'){e.preventDefault();mddAddNow()}if(e.key==='Escape'&&mddOpen){mddOpen=false;mddEdit=false;rMdd()}});
 /* ---------- game ---------- */
 /* v25: кубики кольору команди, що ходить (на плоскій дошці — через --dc) */
@@ -5543,42 +5563,41 @@ function rHistN(){const n=$('#histN');if(!n)return;const c=hLoad().length;n.hidd
 
 function openHist(){hBack=S.screen==='end'?'end':'home';hSel=null;hQ='';hDelSure=false;S.screen='hist';render();$('#hist').scrollTop=0}
 function closeHist(){if(hBack==='end'&&S.ended){endQuiet=true;S.screen='end'}else S.screen='home';save();render()}
+let hMod='',hDate='',hSt='all',hMenu=false,hDelId=null;
 function rHist(){
   const w=$('#histw');if(!w)return;
   const a=hLoad();if(hSel&&!a.some(g=>g.id===hSel))hSel=null;
   if(hSel)return rHistGame(w,a.find(g=>g.id===hSel));
-  w.innerHTML=`<div class="sethead"><div><h1>Історія ігор</h1><p class="hdm">Ігри зберігаються в цьому браузері автоматично. Натисніть на гру, щоб побачити подробиці.</p></div>
-  <div class="hact"><button class="btn ghost" id="hBack">← Назад</button>${a.length?'<button class="btn ghost" id="hCsv">Таблиця для Excel</button><button class="btn ghost" id="hJson">Зберегти копію</button>':''}<button class="btn ghost" id="hImp">Додати з копії</button></div></div>
-  ${a.length?hSummary(a)+`<div class="hfind"><input type="text" id="hq" placeholder="Пошук: команда, учасник, ведучий, дата" aria-label="Пошук в історії" value="${esc(hQ)}"><span id="hqn"></span></div><div class="hlist" id="hlist"></div>`
+  const mods=[...new Set(a.map(g=>(g.mod||'').trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'uk'));
+  if(hMod&&!mods.includes(hMod))hMod='';
+  w.innerHTML=`<div class="hbhead"><button class="btn ghost" id="hBack">← Назад</button><h1>Історія ігор</h1><span class="hbsp"></span>
+  <div class="hbmore"><button class="hbic" id="hMore" title="Експорт і копії" aria-label="Експорт і копії" aria-expanded="${hMenu}">⋯</button>
+  ${hMenu?`<div class="hbmenu">${a.length?'<button id="hCsv">Таблиця для Excel</button><button id="hJson">Зберегти копію</button>':''}<button id="hImp">Додати з копії</button></div>`:''}</div></div>
+  ${a.length?`<div class="hbfil"><select id="hmod" aria-label="Ведучий"><option value="">Усі ведучі</option>${mods.map(m=>`<option ${m===hMod?'selected':''}>${esc(m)}</option>`).join('')}</select>
+  <label class="hbdate${hDate?' on':''}"><span>Дата</span><input type="date" id="hdate" value="${hDate}" aria-label="Дата проведення">${hDate?'<button id="hdClr" title="Усі дати" aria-label="Усі дати">×</button>':''}</label>
+  <div class="hbchips" id="hchips"></div></div><div class="hbgrid" id="hlist"></div>`
   :'<div class="hnone">Тут з’являться проведені ігри. Гра записується сама після першого кидка кубиків — нічого натискати не треба.</div>'}`;
   if(a.length)rHistList();
 }
-function hSummary(a){
-  const done=a.filter(g=>g.st==='done').length,ppl=new Set();let ans=0,best=null;
-  for(const g of a){
-    for(const t of g.teams){for(const m of t.members||[])ppl.add(String(m).trim().toLowerCase().replace(/\s+/g,' '));if(!best||(+t.pts||0)>best.pts)best={pts:+t.pts||0,name:t.name,date:g.start}}
-    for(const x of g.left||[])ppl.add(String(x.n).trim().toLowerCase().replace(/\s+/g,' '));
-    ans+=(g.log||[]).filter(hIsAns).length}
-  ppl.delete('');const d=new Date(best.date),rest=a.length-done;
-  return `<div class="hsum"><div><b>${a.length}</b><span>${plw(a.length,['гра','гри','ігор'])} в історії${rest?` · ${rest} не завершено`:''}</span></div>
-  <div><b>${ppl.size}</b><span>${plw(ppl.size,['учасник','учасники','учасників'])}, без повторів</span></div>
-  <div><b>${ans}</b><span>${plw(ans,['відповідь','відповіді','відповідей'])} на картки</span></div>
-  <div><b>${best.pts}</b><span>рекорд балів · «${esc(best.name)}», ${d.getDate()} ${MON[d.getMonth()]}</span></div></div>`;
-}
+const hDay=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function rHistList(){
   const L=$('#hlist');if(!L)return;
-  const q=hQ.trim().toLowerCase(),a=hLoad().sort((x,y)=>(y.start||0)-(x.start||0)),f=q?a.filter(g=>hHay(g).includes(q)):a;
-  const n=$('#hqn');if(n)n.textContent=q?`Знайдено: ${f.length} з ${a.length}`:'';
+  const q='',all=hLoad().sort((x,y)=>(y.start||0)-(x.start||0));
+  const base=all.filter(g=>(!q||hHay(g).includes(q))&&(!hMod||(g.mod||'').trim()===hMod)&&(!hDate||hDay(g.start)===hDate));
+  const nd=base.filter(g=>g.st==='done').length;
+  const f=base.filter(g=>hSt==='all'||(hSt==='done'?g.st==='done':g.st!=='done'));
+  const C=$('#hchips');if(C)C.innerHTML=[['all','Усі',base.length],['done','Завершені',nd],['stop','Не завершені',base.length-nd]].map(([k,n,c])=>`<button class="hbchip${hSt===k?' on':''}" data-hst="${k}">${n} · ${c}</button>`).join('');
   L.innerHTML=f.length?f.map(hRow).join(''):'<div class="hnone">Нічого не знайдено</div>';
 }
 function hRow(g){
-  const d=new Date(g.start),[sc,st]=hStat(g),R=hRank(g),done=g.st==='done',mem=R.reduce((s,t)=>s+t.members.length,0);
-  const meta=[`${hm(g.start)}–${hm(hEnd(g))}`,durTxt(hEnd(g)-g.start),pl(g.teams.length,['команда','команди','команд']),mem?pl(mem,['учасник','учасники','учасників']):'',pl(+g.rolls||0,['хід','ходи','ходів'])].filter(Boolean).join(' · ');
-  const who=g.mod?'Ведучий: '+esc(g.mod):'';
-  return `<button class="hrow" data-hid="${esc(g.id)}"><div class="hdate"><b>${d.getDate()}</b><span>${MON[d.getMonth()]}<br>${d.getFullYear()}</span></div>
-  <div><div class="ht">${cap(WD[d.getDay()])} · ${meta}</div>${who?`<div class="hm">${who}</div>`:''}
-  <div class="hteams">${R.map(t=>`<span class="htm${done&&t.top?' w':''}" style="--tc:${hTC(t.i)}"><i></i>${done&&t.top?'<svg role="img" aria-label="переможець"><use href="#c-c"/></svg>':''}${esc(t.name)} <b>${t.pts}</b></span>`).join('')}</div></div>
-  <span class="hst ${sc}">${st}</span></button>`;
+  const d=new Date(g.start),[sc,st]=hStat(g),R=hRank(g),done=g.st==='done',W=R.filter(t=>t.top);
+  const head=done?`<svg role="img" aria-label="переможець"><use href="#c-c"/></svg><b>${W.map(t=>esc(t.name)).join(' і ')}</b><span class="hbpts">${W[0].pts}</span>`:`<b class="hbmut">${sc==='live'?'Гра триває':'Гру не завершено'}</b>`;
+  return `<div class="hbcard ${sc}" data-hcard="${esc(g.id)}" role="button" tabindex="0" aria-label="Гра ${d.getDate()} ${MON[d.getMonth()]}">
+  ${sc==='live'?'':`<button class="hbx" data-hx="${esc(g.id)}" title="Видалити гру" aria-label="Видалити гру">×</button>`}
+  <div class="hbch"><div class="hbdt"><b>${d.getDate()}</b><span>${MON[d.getMonth()]}<br>${['Нд','Пн','Вт','Ср','Чт','Пт','Сб'][d.getDay()]} · ${hm(g.start)}</span></div><span class="hst ${sc}">${st}</span></div>
+  <div class="hbwn">${head}</div>
+  <div class="hbpod">${R.map(t=>`<div><span class="hbpl">${t.place}</span><i style="--tc:${hTC(t.i)}"></i>${esc(t.name)}<span class="hbsp"></span><b>${t.pts}</b></div>`).join('')}</div>
+  <div class="hbft">${g.mod?'Ведучий: '+esc(g.mod)+' · ':''}${durTxt(hEnd(g)-g.start)}</div></div>`;
 }
 /* Сторінка однієї гри: підсумок, результати команд, статистика й журнал карток */
 function rHistGame(w,g){
@@ -5675,6 +5694,8 @@ function hImport(inp){
 document.addEventListener('input',e=>{
   const el=e.target;
   if(el.id==='hq'){hQ=el.value;rHistList();return}
+  if(el.id==='hmod'){hMod=el.value;rHistList();return}
+  if(el.id==='hdate'){hDate=el.value;rHist();$('#hdate')?.focus();return}
   if(el.dataset&&el.dataset.hf&&hSel){const id=hSel,f=el.dataset.hf,v=el.value;clearTimeout(hEditT);hEditT=setTimeout(()=>hField(id,f,v),300)}
 });
 document.addEventListener('change',e=>{if(e.target.id==='hFile')hImport(e.target)});
@@ -5807,6 +5828,9 @@ document.addEventListener('input',e=>{
 document.addEventListener('click',e=>{
   if(e.target.id==='rules'){$('#rules').hidden=true;return}
   if(e.target.id==='endAsk'){$('#endAsk').hidden=true;return}
+  if(e.target.id==='hDelAsk'){hDelId=null;$('#hDelAsk').hidden=true;return}
+  {const hc=e.target.closest&&e.target.closest('[data-hcard]');if(hc&&!e.target.closest('button')){hSel=hc.dataset.hcard;hDelSure=false;hMenu=false;rHist();$('#hist').scrollTop=0;return}}
+  if(hMenu&&!e.target.closest('.hbmore')){hMenu=false;rHist()}
   if(e.target.closest('#zoomov')){$('#zoomov').remove();return}
   const pv=e.target.closest('[data-cev]');if(pv){const o=document.createElement('div');o.className='zoomov';o.id='zoomov';o.innerHTML=`<div class="zc">${cardFace(ceK,+pv.dataset.cev)}</div>`;document.body.append(o);return}
   if(e.target.id==='cedit'){closeEditor();return}
@@ -5876,6 +5900,12 @@ document.addEventListener('click',e=>{
   else if(id==='histBtn'||id==='histEnd')openHist();
   else if(id==='hBack')closeHist();
   else if(ds.hid){hSel=ds.hid;hDelSure=false;rHist();$('#hist').scrollTop=0}
+  else if(ds.hx){const g=hLoad().find(x=>x.id===ds.hx);if(!g)return;hDelId=ds.hx;const d=new Date(g.start);$('#hDelT').textContent=`Видалити гру ${d.getDate()} ${MON[d.getMonth()]}?`;$('#hDelAsk').hidden=false;setTimeout(()=>$('#hDelNo')?.focus(),30)}
+  else if(id==='hDelNo'){hDelId=null;$('#hDelAsk').hidden=true}
+  else if(id==='hDelYes'){const x=hDelId;hDelId=null;$('#hDelAsk').hidden=true;if(x&&hSave(hLoad().filter(g=>g.id!==x))){if(hSel===x)hSel=null;rHist();rHistN();toast('Гру видалено з історії')}}
+  else if(id==='hMore'){hMenu=!hMenu;rHist()}
+  else if(ds.hst){hSt=ds.hst;rHistList()}
+  else if(id==='hdClr'){e.preventDefault();hDate='';rHist()}
   else if(id==='hList'){hSel=null;hDelSure=false;rHist()}
   else if(id==='hDel')hDelete();
   else if(id==='hCsv')hCsv();

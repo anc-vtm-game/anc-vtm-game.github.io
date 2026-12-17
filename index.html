@@ -1,1 +1,63 @@
-<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><title>Шлях експерта ВТМ</title><meta http-equiv="refresh" content="0; url=./Шлях_експерта_ВТМ_v20.html"></head><body><a href="./Шлях_експерта_ВТМ_v20.html">Відкрити гру «Шлях експерта ВТМ»</a></body></html>
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Шлях експерта ВТМ</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0b1f2a}iframe{border:0;width:100%;height:100%;display:block}
+#sy{position:fixed;right:8px;bottom:6px;font:12px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:10px;opacity:.75;pointer-events:none;z-index:9}</style>
+</head><body>
+<iframe id="g" src="./Шлях_експерта_ВТМ_v20.html" allow="fullscreen; autoplay" allowfullscreen></iframe>
+<div id="sy" title="Спільна історія ігор">☁ …</div>
+<script>
+/* Спільна історія ігор: кожна гра цього браузера надсилається в спільну Google-таблицю,
+   а ігри всіх ведучих підтягуються в «Історію ігор» гри. */
+const URL_='https://script.google.com/macros/s/AKfycbxQwX7vrdc3XwEy434N3S0HXTV4OOwzvZzg_iz6iHgW8ieYgg3H__xKgZ-qs3hOsgwv/exec',KEY='vC4PxCSfyuWVcyp6';
+const HK='vtm-history-v1',GK='vtm-game-v1',SK='vtm-sync-v1',DK='vtm-del-v1';
+const fr=document.getElementById('g'),sy=document.getElementById('sy');
+const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const hist=()=>{const a=J(HK,[]);return Array.isArray(a)?a.filter(g=>g&&g.id):[]};
+const mark=(t,ok)=>{sy.textContent=(ok?'☁ ':'⚠ ')+t};
+const p2=n=>String(n).padStart(2,'0');
+const dt=ms=>{const d=new Date(ms);return p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear()};
+const hm=ms=>{if(!ms)return '';const d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const sx=v=>typeof v==='string'&&/^[=+\-@]/.test(v)?"'"+v:v;
+function rank(g){const T=g.teams.map((t,i)=>({...t,i,pts:+t.pts||0,pos:+t.pos||0}));
+  return T.map(t=>({...t,place:1+T.filter(o=>o.pts>t.pts).length})).sort((a,b)=>a.place-b.place||b.pos-a.pos)}
+function pack(g){
+  const end=g.end||g.upd||g.start,st=g.st==='done'?'Завершена':g.st==='live'?'Триває':'Не завершена',R=rank(g);
+  const win=R.filter(t=>t.place===1).map(t=>t.name).join(', ');
+  const row=[String(g.id),dt(g.start),hm(g.start),g.st==='live'?'':hm(end),Math.max(1,Math.round((end-g.start)/60000)),g.mod||'',st,
+    +g.rolls||0,(g.log||[]).filter(x=>x&&x.k&&!x.m).length,g.st==='done'?win:'',R.map(t=>t.place+'. '+t.name+' — '+t.pts).join('; '),
+    new Date(g.upd||end).toLocaleString('uk-UA')].map(sx);
+  const teams=R.map(t=>[String(g.id),dt(g.start),g.mod||'',st,t.place,t.name,t.pts,t.pos,
+    (t.members||[]).map((m,j)=>m+' ('+((t.cnt||[])[j]||0)+')').join(', ')].map(sx));
+  return {game:g,row,teams};
+}
+let busy=false;
+async function push(){
+  const s=J(SK,{}),out=hist().filter(g=>g.teams&&g.teams.length&&s[g.id]!==g.upd);
+  for(let i=0;i<out.length;i+=5){const b=out.slice(i,i+5);
+    await fetch(URL_,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,games:b.map(pack)})});
+    const s2=J(SK,{});b.forEach(g=>s2[g.id]=g.upd);W(SK,s2)}
+  return out.length}
+async function pull(){
+  const r=await fetch(URL_+'?key='+KEY,{cache:'no-store'}),d=await r.json();if(!d.ok)throw 0;
+  const S=J(GK,{}),live=S&&S.started&&!S.ended?S.gid:null,s=J(SK,{}),del=J(DK,[]);
+  const a=hist();let ch=0;
+  /* гру, яку видалили в цьому браузері після синхронізації, назад не додаємо */
+  for(const id of Object.keys(s))if(!a.some(g=>g.id===id)&&!del.includes(id)){del.push(id);delete s[id]}
+  for(const g of d.games||[]){if(!g||!g.id||del.includes(g.id)||g.id===live)continue;
+    const i=a.findIndex(x=>x.id===g.id);
+    if(i<0){a.push(g);ch++}else if((+g.upd||0)>(+a[i].upd||0)){a[i]=g;ch++}
+    else continue;s[g.id]=g.upd}
+  if(ch){a.sort((x,y)=>(x.start||0)-(y.start||0));W(HK,a);refresh()}
+  W(SK,s);W(DK,del);return (d.games||[]).length}
+function refresh(){try{const w=fr.contentWindow;const scr=w.eval('S&&S.screen');
+  if(scr==='hist')w.eval('rHist()');if(typeof w.rHistN==='function')w.rHistN()}catch(e){}}
+async function sync(p){if(busy||!URL_.startsWith('http'))return;busy=true;
+  try{await push();if(p)await pull();mark('Історія: '+hist().length+' ігор · '+hm(Date.now()),1)}
+  catch(e){mark('Немає зв’язку з історією',0)}finally{busy=false}}
+let tm=null;addEventListener('storage',e=>{if(e.key===HK){clearTimeout(tm);tm=setTimeout(()=>sync(false),3000)}});
+fr.addEventListener('load',()=>sync(true));
+setInterval(()=>sync(false),30000);setInterval(()=>sync(true),90000);
+</script>
+</body></html>

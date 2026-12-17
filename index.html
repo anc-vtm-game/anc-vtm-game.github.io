@@ -48,7 +48,8 @@ async function push(){
     const s2=J(SK,{});b.forEach(g=>s2[g.id]=g.upd);W(SK,s2);if(del.length)W(QK,J(QK,[]).filter(id=>!del.includes(id)))}
   ver='';return out.length+q.length}
 async function pull(){
-  const r=await fetch(URL_+'?key='+KEY+'&v='+encodeURIComponent(ver),{cache:'no-store'}),d=await r.json();if(!d.ok)throw 0;
+  const r=await fetch(URL_+'?key='+KEY+'&v='+encodeURIComponent(ver)+'&sv='+encodeURIComponent(sver),{cache:'no-store'}),d=await r.json();if(!d.ok)throw 0;
+  if(d.sh)try{applySh(d.sh)}catch(e){}
   if(d.same)return;
   const S=J(GK,{}),live=S&&S.started&&!S.ended?S.gid:null,s=J(SK,{}),q=J(QK,[]),srv=d.games||[];
   let a=hist(),ch=0;
@@ -65,18 +66,48 @@ async function pull(){
   if(ch){a.sort((x,y)=>(x.start||0)-(y.start||0));W(HK,a);dirty=true}
   ver=d.ver||''}
 /* перемалювати «Історію ігор», якщо ведучий зараз нічого там не вводить */
-function refresh(){if(!dirty)return;try{const w=fr.contentWindow,ae=w.document.activeElement;
+function refresh(){if(!dirty)return;try{const w=fr.contentWindow;
+  /* гра v24+ сама вміє перемальовувати історію */
+  if(typeof w.vtmHist==='function'){if(w.vtmHist())dirty=false;return}
+  const ae=w.document.activeElement;
   if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
   if(w.eval('typeof hDelSure!=="undefined"&&hDelSure'))return;
   dirty=false;
   if(w.eval('S&&S.screen')==='hist'){w.eval('if(hSel&&!hLoad().some(g=>g.id===hSel))hSel=null');w.eval('rHist()')}
   if(typeof w.rHistN==='function')w.rHistN()}catch(e){}}
+/* Спільні картки й список ведучих: зміни одного ведучого розходяться всім (останнє збереження перемагає, окремо для кожної категорії) */
+const MK='vtm-mods',CPK='vtm-cards-v1:',BK='vtm-shared-base-v1';let sver='';
+const gw=()=>{try{return fr.contentWindow}catch(e){return null}};
+const ckey=()=>{const w=gw();try{if(w&&w.vtmShared)return w.vtmShared.ckey}catch(e){}return Object.keys(localStorage).find(k=>k.startsWith(CPK))||null};
+function locItems(){const o={},k=ckey(),ed=k?J(k,{}):{};
+  for(const c of 'gybmrc')o['c:'+c]=ed&&ed[c]?JSON.stringify(ed[c]):'null';
+  const m=J(MK,[]);o.mods=Array.isArray(m)&&m.length?JSON.stringify(m):'null';return o}
+function setLoc(name,str){if(name==='mods'){localStorage.setItem(MK,str==='null'?'[]':str);return}
+  const k=ckey();if(!k)return;const ed=J(k,{})||{},c=name.slice(2);
+  if(str==='null')delete ed[c];else ed[c]=JSON.parse(str);
+  if(Object.keys(ed).length)localStorage.setItem(k,JSON.stringify(ed));else localStorage.removeItem(k)}
+async function pushSh(){const w=gw();if(!w||!w.vtmShared)return 0;
+  const base=J(BK,null),loc=locItems(),out={};
+  if(!base){/* перший запуск цього браузера: надсилаємо лише власні зміни, решту візьмемо з сервера */
+    for(const n in loc)if(loc[n]!=='null')out[n]={upd:Date.now(),d:JSON.parse(loc[n])}}
+  else for(const n in loc)if(loc[n]!==(base[n]??'null'))out[n]={upd:Date.now(),d:JSON.parse(loc[n])};
+  if(!Object.keys(out).length){if(!base)W(BK,{});return 0}
+  await fetch(URL_,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,sh:out})});
+  const b=J(BK,{})||{};for(const n in out)b[n]=JSON.stringify(out[n].d);W(BK,b);sver='';return 1}
+function applySh(sh){const w=gw();if(!w||!w.vtmShared||!sh)return;
+  const base=J(BK,{})||{},loc=locItems(),it=sh.items||{};let ch=false;
+  for(const n in it){const srv=JSON.stringify(it[n].d??null);const srvN=n==='mods'&&srv==='[]'?'null':srv;
+    if(srvN===(base[n]??'null'))continue;           // на сервері нічого нового
+    if(loc[n]!==(base[n]??'null')&&loc[n]!==srvN)continue; // тут є свої ще не надіслані зміни
+    if(!ch&&w.vtmShared.busy())return;               // ведучий саме друкує — застосуємо пізніше
+    if(loc[n]!==srvN)setLoc(n,srvN);base[n]=srvN;ch=true}
+  W(BK,base);if(ch)w.vtmShared.reload();sver=sh.ver||''}
 async function sync(){if(busy){again=true;return}busy=true;
-  try{await push();await pull();refresh();mark('Історія: '+hist().length+' ігор · '+hm(Date.now()),1)}
+  try{await push();await pushSh();await pull();refresh();mark('Історія: '+hist().length+' ігор · '+hm(Date.now()),1)}
   catch(e){mark('Немає зв’язку з історією',0)}finally{busy=false;if(again){again=false;setTimeout(sync,300)}}}
-let tm=null;addEventListener('storage',e=>{if(e.key===HK){clearTimeout(tm);tm=setTimeout(sync,800)}});
+let tm=null;addEventListener('storage',e=>{if(e.key===HK){clearTimeout(tm);tm=setTimeout(sync,150)}else if(e.key===MK||(e.key||'').startsWith(CPK)){clearTimeout(tm);tm=setTimeout(sync,1200)}});
 fr.addEventListener('load',sync);
 addEventListener('focus',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
-(function loop(){setTimeout(()=>{sync();loop()},document.hidden?30000:5000)})();
+(function loop(){setTimeout(()=>{sync();loop()},document.hidden?30000:2500)})();
 </script>
 </body></html>

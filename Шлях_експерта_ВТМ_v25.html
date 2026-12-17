@@ -5380,6 +5380,11 @@ function renderEditor(){
   <div class="celist">${L.map((_,i)=>ceRow(ceK,i+1)).join('')}<button class="ceadd" id="ceAdd">+ Додати картку в «${C.n}»</button></div></div>`;
 }
 function openEditor(k){ceK=k||ceK;ceSure=false;$('#cedit').hidden=false;$('#mod').hidden=true;renderEditor()}
+window.vtmShared={ckey:CKEY,mkey:MKEY,
+  busy(){const ce=$('#cedit'),ae=document.activeElement;return !!((ce&&!ce.hidden&&ae&&ce.contains(ae)&&/TEXTAREA|INPUT|SELECT/.test(ae.tagName))||mddEdit)},
+  reload(){if(this.busy())return false;
+    try{const d=JSON.parse(localStorage.getItem(CKEY));EDIT=d||(CUSTOM?JSON.parse(JSON.stringify(CUSTOM)):{})}catch(e){EDIT=CUSTOM?JSON.parse(JSON.stringify(CUSTOM)):{}}
+    try{const ce=$('#cedit');if(ce&&!ce.hidden)renderEditor();if($('#mddBtn'))rMdd()}catch(e){}return true}};
 function closeEditor(){$('#cedit').hidden=true;saveCards();if(S.screen==='game')rGame()}
 function ceRefresh(n){const r=$('#cer'+n);if(!r)return;r.querySelector('.ceprev').innerHTML=cardFace(ceK,n);r.querySelector('.t').innerHTML=ceHead(ceK,n)}
 function exportHTML(){

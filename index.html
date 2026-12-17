@@ -32,32 +32,48 @@ function pack(g){
     (t.members||[]).map((m,j)=>m+' ('+((t.cnt||[])[j]||0)+')').join(', ')].map(sx));
   return {game:g,row,teams};
 }
-let busy=false;
+const QK='vtm-delq-v1';let busy=false,again=false,ver='',dirty=false;
+/* ігри, які були в спільній історії, а тепер зникли з цього браузера, = видалені тут */
+function scanDel(){const s=J(SK,{}),a=hist(),q=J(QK,[]);let ch=0;
+  for(const id of Object.keys(s))if(!a.some(g=>g.id===id)){if(!q.includes(id))q.push(id);delete s[id];ch++}
+  if(ch){W(SK,s);W(QK,q)}return q}
 async function push(){
-  const s=J(SK,{}),out=hist().filter(g=>g.teams&&g.teams.length&&s[g.id]!==g.upd);
-  for(let i=0;i<out.length;i+=5){const b=out.slice(i,i+5);
-    await fetch(URL_,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,games:b.map(pack)})});
-    const s2=J(SK,{});b.forEach(g=>s2[g.id]=g.upd);W(SK,s2)}
-  return out.length}
+  const q=scanDel(),s=J(SK,{}),out=hist().filter(g=>g.teams&&g.teams.length&&s[g.id]!==g.upd);
+  if(!out.length&&!q.length)return 0;
+  for(let i=0;i<Math.max(out.length,1);i+=5){const b=out.slice(i,i+5),del=i?[]:q;
+    await fetch(URL_,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,games:b.map(pack),del})});
+    const s2=J(SK,{});b.forEach(g=>s2[g.id]=g.upd);W(SK,s2);if(del.length)W(QK,J(QK,[]).filter(id=>!del.includes(id)))}
+  ver='';return out.length+q.length}
 async function pull(){
-  const r=await fetch(URL_+'?key='+KEY,{cache:'no-store'}),d=await r.json();if(!d.ok)throw 0;
-  const S=J(GK,{}),live=S&&S.started&&!S.ended?S.gid:null,s=J(SK,{}),del=J(DK,[]);
-  const a=hist();let ch=0;
-  /* гру, яку видалили в цьому браузері після синхронізації, назад не додаємо */
-  for(const id of Object.keys(s))if(!a.some(g=>g.id===id)&&!del.includes(id)){del.push(id);delete s[id]}
-  for(const g of d.games||[]){if(!g||!g.id||del.includes(g.id)||g.id===live)continue;
+  const r=await fetch(URL_+'?key='+KEY+'&v='+encodeURIComponent(ver),{cache:'no-store'}),d=await r.json();if(!d.ok)throw 0;
+  if(d.same)return;
+  const S=J(GK,{}),live=S&&S.started&&!S.ended?S.gid:null,s=J(SK,{}),q=J(QK,[]),srv=d.games||[];
+  let a=hist(),ch=0;
+  for(const g of srv){if(!g||!g.id||q.includes(g.id)||g.id===live)continue;
     const i=a.findIndex(x=>x.id===g.id);
     if(i<0){a.push(g);ch++}else if((+g.upd||0)>(+a[i].upd||0)){a[i]=g;ch++}
     else continue;s[g.id]=g.upd}
-  if(ch){a.sort((x,y)=>(x.start||0)-(y.start||0));W(HK,a);refresh()}
-  W(SK,s);W(DK,del);return (d.games||[]).length}
-function refresh(){try{const w=fr.contentWindow;const scr=w.eval('S&&S.screen');
-  if(scr==='hist')w.eval('rHist()');if(typeof w.rHistN==='function')w.rHistN()}catch(e){}}
-async function sync(p){if(busy||!URL_.startsWith('http'))return;busy=true;
-  try{await push();if(p)await pull();mark('Історія: '+hist().length+' ігор · '+hm(Date.now()),1)}
-  catch(e){mark('Немає зв’язку з історією',0)}finally{busy=false}}
-let tm=null;addEventListener('storage',e=>{if(e.key===HK){clearTimeout(tm);tm=setTimeout(()=>sync(false),3000)}});
-fr.addEventListener('load',()=>sync(true));
-setInterval(()=>sync(false),30000);setInterval(()=>sync(true),90000);
+  /* гру видалили в іншому браузері: прибираємо, якщо тут її не змінювали */
+  const has=new Set(srv.map(g=>g&&g.id));
+  const gone=a.filter(g=>!has.has(g.id)&&g.id!==live&&s[g.id]===g.upd);
+  /* запобіжник: якщо таблиця раптом порожня, нічого масово не стираємо */
+  if(gone.length&&(srv.length||gone.length<=2)){a=a.filter(g=>!gone.includes(g));gone.forEach(g=>delete s[g.id]);ch++}
+  W(SK,s);
+  if(ch){a.sort((x,y)=>(x.start||0)-(y.start||0));W(HK,a);dirty=true}
+  ver=d.ver||''}
+/* перемалювати «Історію ігор», якщо ведучий зараз нічого там не вводить */
+function refresh(){if(!dirty)return;try{const w=fr.contentWindow,ae=w.document.activeElement;
+  if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
+  if(w.eval('typeof hDelSure!=="undefined"&&hDelSure'))return;
+  dirty=false;
+  if(w.eval('S&&S.screen')==='hist'){w.eval('if(hSel&&!hLoad().some(g=>g.id===hSel))hSel=null');w.eval('rHist()')}
+  if(typeof w.rHistN==='function')w.rHistN()}catch(e){}}
+async function sync(){if(busy){again=true;return}busy=true;
+  try{await push();await pull();refresh();mark('Історія: '+hist().length+' ігор · '+hm(Date.now()),1)}
+  catch(e){mark('Немає зв’язку з історією',0)}finally{busy=false;if(again){again=false;setTimeout(sync,300)}}}
+let tm=null;addEventListener('storage',e=>{if(e.key===HK){clearTimeout(tm);tm=setTimeout(sync,800)}});
+fr.addEventListener('load',sync);
+addEventListener('focus',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+(function loop(){setTimeout(()=>{sync();loop()},document.hidden?30000:5000)})();
 </script>
 </body></html>

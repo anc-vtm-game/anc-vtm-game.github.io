@@ -230,6 +230,7 @@ html:not(.neu) #home.hvB{background:linear-gradient(180deg,#0b1a36 0%,#132d58 50
 .hbpod{display:flex;flex-direction:column;gap:4px;font-size:14px}.hbpod>div{display:flex;align-items:center;gap:6px;color:#33414f}.hbpod i{width:10px;height:10px;border-radius:50%;background:var(--tc);flex:none}.hbpl{width:16px;color:#a0acb9;font-weight:700}
 .hbft{margin-top:10px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
 .endask .eaI.hdi{background:#fde4e4;color:#d22c2c}.endask .hdy{background:#d22c2c!important;color:#fff!important;border-color:#d22c2c!important}
+.vb{display:flex!important;flex-direction:column;align-items:center;gap:2px;line-height:1.15}.vb .vth{font-size:13px;font-weight:600;opacity:.85}.vtv{margin:0 0 6px;font-size:14px;color:var(--muted)}
 @keyframes garl{50%{filter:drop-shadow(0 0 1px rgba(255,230,140,.3)) brightness(.75)}}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:84}
 .top button#snowBtn[aria-pressed=false]{opacity:.7}
@@ -5237,6 +5238,11 @@ function cardView(){
 function ringSVG(col,mark){
   let m='';if(mark){const a=2*Math.PI*20/60;m=`<line x1="${90+66*Math.cos(a)}" y1="${90+66*Math.sin(a)}" x2="${90+94*Math.cos(a)}" y2="${90+94*Math.sin(a)}" stroke="#e23b3b" stroke-width="4" stroke-linecap="round"/>`}
   return `<svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="80" fill="none" stroke="#dbe3ea" stroke-width="12"/><circle id="rprog" cx="90" cy="90" r="80" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${CIRC}" stroke-dashoffset="0"/>${m}</svg>`}
+/* Голосують усі присутні учасники, крім команди, що відповідала. 30 балів — від 40% голосів «за», 40 балів — від 2/3 */
+function voteTh(a){const n=t=>(t.members||[]).filter(m=>String(m).trim()).length;
+  const V=S.teams.reduce((s,t,j)=>s+(j===a?0:n(t)),0);if(V<1)return null;
+  const t30=Math.max(1,Math.ceil(V*.4-1e-9)),t40=Math.min(V,Math.max(t30+1,Math.ceil(V*2/3-1e-9)));return {V,t30,t40}}
+const vPl=n=>n+' '+plw(n,['голос','голоси','голосів']);
 function rPanel(){
   const T=S.turn,p=$('#panel');if(!p)return;stopTick();p.classList.remove('flash');rSide();
   const A=S.cur,a=T.ans??A,pass=T.spec==='p',tn=j=>esc(S.teams[j].name),col=CATS[T.cat].c==='#f7c600'?'#d9a900':CATS[T.cat].c;
@@ -5259,13 +5265,13 @@ function rPanel(){
     upd();setGo();if(T.run)startTick();
   }else if(T.phase==='vote'){
     const voters=pass?S.teams.map((o,j)=>j===A||j===T.pb?'':`«${tn(j)}»`).filter(Boolean).join(', '):'';
-    p.innerHTML=`<h3>Голосування в Zoom</h3><div class="ring">${ringSVG('#7a3ff2',false)}<div class="num" id="tnum">0:30</div></div><p>${pass?`Хто відповів краще: «${tn(A)}» чи «${tn(T.pb)}»? Голосують лише ${voters}.`:'Учасники голосують за відповідь.'}</p><button class="link" id="vnow">Показати результат зараз</button>`;
+    p.innerHTML=`<h3>Голосування в Zoom</h3><div class="ring">${ringSVG('#7a3ff2',false)}<div class="num" id="tnum">0:30</div></div><p>${pass?`Хто відповів краще: «${tn(A)}» чи «${tn(T.pb)}»? Голосують лише ${voters}.`:(()=>{const v=voteTh(a);return v?`Голосують ${v.V} ${plw(v.V,['учасник','учасники','учасників'])}. 30 балів — від ${vPl(v.t30)} «за», 40 балів — від ${vPl(v.t40)}.`:'Учасники голосують за відповідь.'})()}</p><button class="link" id="vnow">Показати результат зараз</button>`;
     upd();startTick();
   }else if(T.phase==='result'){
     if(pass){p.innerHTML=`<h3>Хто відповів краще?</h3><button class="btn big" data-res="A" title="Клавіша 1" style="background:${TEAMC[A]}">«${tn(A)}» · +30</button><button class="btn big" data-res="B" title="Клавіша 2" style="background:${TEAMC[T.pb]}">«${tn(T.pb)}» · +30</button><button class="btn ghost big" data-res="tie" title="Клавіша 0">Нічия · по 15 балів</button>`;return}
     const hint=T.spec==='q'&&T.q===1?'Недостатньо голосів → крок назад і друга спроба. 30 або 40 → бали, крок уперед і ще одна картка.':T.spec==='q'?'Друга картка «Черги в аптеці».':T.spec==='o'?'Недостатньо голосів → команда пропускає наступний хід.':'';
     p.innerHTML=`<h3>Результат голосування</h3>${hint?`<p class="note">${hint}</p>`:''}
-    <button class="btn ghost big" data-res="0" title="Клавіша 0">Недостатньо голосів</button><button class="btn big" data-res="30" title="Клавіша 3">Заробили 30 балів</button><button class="btn big" data-res="40" title="Клавіша 4" style="background:#1d9a52">Заробили 40 балів</button>`;
+    ${(()=>{const v=voteTh(a),s=(t)=>v?`<small class="vth">${t}</small>`:'';return `${v?`<p class="vtv">Голосують ${v.V} ${plw(v.V,['учасник','учасники','учасників'])}</p>`:''}<button class="btn ghost big vb" data-res="0" title="Клавіша 0"><span>Недостатньо голосів</span>${s(v&&v.t30>1?'менше '+vPl(v.t30):'жодного голосу')}</button><button class="btn big vb" data-res="30" title="Клавіша 3"><span>Заробили 30 балів</span>${s(v?(v.t40-1>v.t30?v.t30+'–'+vPl(v.t40-1):vPl(v.t30)):'')}</button><button class="btn big vb" data-res="40" title="Клавіша 4" style="background:#1d9a52"><span>Заробили 40 балів</span>${s(v?'від '+vPl(v.t40):'')}</button>`})()}`;
   }
 }
 function passTo(j){

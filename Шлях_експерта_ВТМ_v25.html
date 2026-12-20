@@ -4904,6 +4904,7 @@ function rBanner(){
   let info=`<span>${lapTxt(t)}</span>`;
   if(T.cat&&T.phase!=='move')info+=`<b style="color:${CATS[T.cat].c==='#f7c600'?'#a07f00':CATS[T.cat].c}">${CATS[T.cat].n}</b>`;
   if(T.spec&&T.phase!=='move')info+=`<span class="spx"><svg><use href="#i-${T.spec}"/></svg>${SPN[T.spec]}${T.spec==='q'&&T.q===2?' · картка 2':''}</span>`;
+  if(T.o2&&T.phase!=='move')info+=`<span class="spx"><svg><use href="#i-o"/></svg>${SPN.o}</span>`;
   if(T.ans!=null&&T.ans!==S.cur)info+=`<span>Відповідає: <b>${esc(S.teams[T.ans].name)}</b></span>`;
   b.innerHTML=`<img src="${HERO[S.cur]}" alt=""><div><div class="who">${esc(t.name)}</div>${chips?`<div class="chips">${chips}</div>`:''}</div><div class="info">${info}</div>`;
 }
@@ -5030,7 +5031,7 @@ function rCtrl(){
 }
 function specNote(){
   const T=S.turn,i=k=>`<svg><use href="#i-${k}"/></svg>`;let m='';
-  if(T.spec==='q')m=i('q')+(T.q===2?(T.qok?'Черга в аптеці: друга картка за цей хід.':'Черга в аптеці: друга спроба. Не наберете голосів — за ускладнення нічого.'):'Черга в аптеці: 40 секунд на відповідь. Добра відповідь — бали, крок уперед і ще одна картка. Недостатньо голосів — крок назад і друга спроба.');
+  if(T.spec==='q')m=i('q')+(T.q===2?(T.qok?'Черга в аптеці: друга картка за цей хід.':'Черга в аптеці: друга спроба. Не наберете голосів — за ускладнення нічого.')+(T.o2?` ${i('o')}Фішка стоїть на «Немає в наявності»: якщо відповідь не набере достатньо голосів, команда пропустить наступний хід.`:''):'Черга в аптеці: 40 секунд на відповідь. Добра відповідь — бали, крок уперед і ще одна картка. Недостатньо голосів — крок назад і друга спроба.');
   else if(T.spec==='p')m=i('p')+'Передай клієнта: по 40 секунд на команду. Спершу відповідаєте ви, потім ту саму картку отримує інша команда. Голосують решта команд: переможцю 30 балів, нічия — по 15.';
   else if(T.spec==='o')m=i('o')+'Немає в наявності: якщо відповідь не набере достатньо голосів, команда пропустить наступний хід.';
   else if(T.note)m=esc(T.note);
@@ -5269,7 +5270,7 @@ function rPanel(){
     upd();startTick();
   }else if(T.phase==='result'){
     if(pass){p.innerHTML=`<h3>Хто відповів краще?</h3><button class="btn big" data-res="A" title="Клавіша 1" style="background:${TEAMC[A]}">«${tn(A)}» · +30</button><button class="btn big" data-res="B" title="Клавіша 2" style="background:${TEAMC[T.pb]}">«${tn(T.pb)}» · +30</button><button class="btn ghost big" data-res="tie" title="Клавіша 0">Нічия · по 15 балів</button>`;return}
-    const hint=T.spec==='q'&&T.q===1?'Недостатньо голосів → крок назад і друга спроба. 30 або 40 → бали, крок уперед і ще одна картка.':T.spec==='q'?'Друга картка «Черги в аптеці».':T.spec==='o'?'Недостатньо голосів → команда пропускає наступний хід.':'';
+    const hint=T.spec==='q'&&T.q===1?'Недостатньо голосів → крок назад і друга спроба. 30 або 40 → бали, крок уперед і ще одна картка.':T.spec==='q'?(T.o2?'Друга картка «Черги в аптеці» на клітинці «Немає в наявності»: недостатньо голосів → команда пропускає наступний хід.':'Друга картка «Черги в аптеці».'):T.spec==='o'?'Недостатньо голосів → команда пропускає наступний хід.':'';
     p.innerHTML=`<h3>Результат голосування</h3>${hint?`<p class="note">${hint}</p>`:''}
     ${(()=>{const v=voteTh(a),s=(t)=>v?`<small class="vth">${t}</small>`:'';return `${v?`<p class="vtv">Голосують ${v.V} ${plw(v.V,['учасник','учасники','учасників'])}</p>`:''}<button class="btn ghost big vb" data-res="0" title="Клавіша 0"><span>Недостатньо голосів</span>${s(v&&v.t30>1?'менше '+vPl(v.t30):'жодного голосу')}</button><button class="btn big vb" data-res="30" title="Клавіша 3"><span>Заробили 30 балів</span>${s(v?(v.t40-1>v.t30?v.t30+'–'+vPl(v.t40-1):vPl(v.t30)):'')}</button><button class="btn big vb" data-res="40" title="Клавіша 4" style="background:#1d9a52"><span>Заробили 40 балів</span>${s(v?'від '+vPl(v.t40):'')}</button>`})()}`;
   }
@@ -5321,14 +5322,15 @@ async function result(v){
   const ok=v>0;
   if(ok)await award(T.ans??A,v);else await zeroFx(T.ans??A);
   if(T.spec==='q'&&T.q===1)return queueNext(ok);
-  if(T.spec==='o'&&!ok){cur().skip=true;rSide();toast(`«${cur().name}» пропускає наступний хід`);await sleep(1200)}
+  if((T.spec==='o'||T.o2)&&!ok){cur().skip=true;rSide();toast(`«${cur().name}» пропускає наступний хід`);await sleep(1200)}
   busy=false;nextTurn();
 }
 async function queueNext(ok){
   toast(ok?'Черга в аптеці: крок уперед і ще одна картка':'Черга в аптеці: крок назад і друга спроба');
   await stepMove(ok?1:-1);
   const p=cur().pos;
-  Object.assign(S.turn,{q:2,qok:ok,cat:p?PATH[p-1]:null,card:null,phase:'landed',msg:'',t:60,run:false,started:false});
+  Object.assign(S.turn,{q:2,qok:ok,o2:SPEC[p]==='o',cat:p?PATH[p-1]:null,card:null,phase:'landed',msg:'',t:40,run:false,started:false});
+  if(SPEC[p]==='o')toast('Друга картка на клітинці «Немає в наявності»: без голосів — пропуск наступного ходу');
   busy=false;save();rGame();landFx(p);beep(2,440);
 }
 const fxText=fx=>!fx?'':fx.pts?`+${fx.pts} балів`:fx.step?'+1 клітинка вперед':'Ще одна картка «Бонус»';
@@ -5341,7 +5343,11 @@ async function applyBonus(){
   logIt({k:'c',n:T.card,q:cardTxt('c',T.card),sp:T.spec||'',an:S.cur,who,fx});
   if(fx.again){Object.assign(T,{phase:'deck',card:null});if(w>=0)T.who=w;rBanner();busy=false;save();beep(2,880);toast('Ще одна картка «Бонус»!');rStage();return}
   if(fx.pts)await award(S.cur,fx.pts);
-  if(fx.step){toast('Бонус: +1 клітинка вперед');await stepMove(1)}
+  if(fx.step){toast('Бонус: +1 клітинка вперед');await stepMove(1);
+    const p=cur().pos;let sk=SPEC[p]||null;
+    if(sk==='p'&&S.teams.length<3)sk=null;
+    if(sk&&!(T.spec==='q'&&T.q===1)){Object.assign(S.turn,{cat:PATH[p-1],spec:sk,card:null,ans:S.cur,msg:'',phase:'landed',q:sk==='q'?1:0,pb:null,note:'',o2:false,qok:null,t:sk==='q'||sk==='p'?40:60,run:false,started:false});
+      busy=false;save();rGame();landFx(p);beep(2,440);toast(`Бонусний крок привів на «${SPN[sk]}»`);return}}
   if(T.spec==='q'&&T.q===1)return queueNext(true);
   busy=false;nextTurn();
 }

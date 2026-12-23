@@ -4818,7 +4818,7 @@ async function orderRoll(){
   const ids=S.teams.map((_,i)=>i),rec=ids.map(()=>[]),key=i=>rec[i].join(','),val=[],spin=ids.map(()=>({x:0,y:0}));
   const throwSome=async L=>{
     rollLoad();rollPlayed=false;if(!rollReady())dShake();
-    L.forEach(i=>val[i]=1+Math.floor(Math.random()*6));
+    L.forEach(i=>val[i]=rD6());
     if(b3vis()){try{if(L.length===ids.length){B3.dice(ids.map(DIEC));await B3.throwDice(L.map(i=>val[i]),{d:sp().d,hit:rollHit})}else await B3.throwDice(L.map(i=>val[i]),{d:sp().d,hit:rollHit,idx:L})}catch(e){console.error(e)}}
     else{L.forEach(i=>{const w=$('#od'+i);if(!w)return;const c=w.querySelector('.cube');spin[i].x+=720+360*Math.floor(Math.random()*2);spin[i].y+=720+360*Math.floor(Math.random()*2);
       w.classList.remove('hop');void w.offsetWidth;w.classList.add('hop');c.style.transform=rot(val[i],spin[i].x,spin[i].y)});
@@ -5181,10 +5181,15 @@ async function safely(fn){
     if(['move','step'].includes(S.turn.phase)&&undo.length)S=JSON.parse(undo.pop());
     busy=false;peek=false;save();render();toast('Анімація збилась — гру відновлено, повторіть дію')}
 }
+/* Чесний кубик: системний криптогенератор браузера, відкидання 252–255 прибирає перекіс; window.__FIX — лише для тестів */
+const rD6=()=>{if(window.__FIX==null&&window.crypto&&crypto.getRandomValues){const b=new Uint8Array(1);for(;;){crypto.getRandomValues(b);if(b[0]<252)return 1+b[0]%6}}return 1+Math.floor(Math.random()*6)};
+/* Сума 2–12 рівноймовірно (1/11), потім випадкова пара граней з такою сумою */
+const rInt=n=>{if(window.__FIX==null&&window.crypto&&crypto.getRandomValues){const b=new Uint8Array(1),m=256-256%n;for(;;){crypto.getRandomValues(b);if(b[0]<m)return b[0]%n}}return Math.floor(Math.random()*n)};
+const rPair=()=>{if(window.__FIX!=null)return [rD6(),rD6()];const s=2+rInt(11),lo=Math.max(1,s-6),hi=Math.min(6,s-1),a=lo+rInt(hi-lo+1);return [a,s-a]};
 async function roll(){
   if(busy||$('#ordov'))return;if(S.keepOrd){S.keepOrd=false;diceFor(S.cur)}snap();busy=true;S.rolls=(S.rolls||0)+1;
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}
-  const d6=()=>1+Math.floor(Math.random()*6),v=[d6(),d6()],n=v[0]+v[1],go=dist(cur())+n,to=go%LOOP;
+  const v=rPair(),n=v[0]+v[1],go=dist(cur())+n,to=go%LOOP;
   S.turn.phase='move';S.turn.msg='Кубики котяться…';rCtrl();rollLoad();rollPlayed=false;if(!rollReady())dShake();
   // Якщо анімація кубика чи фішки зламалась — хід усе одно доводимо до кінця
   await throwDie(v).catch(e=>{console.error(e);clearFx()});
@@ -5491,7 +5496,7 @@ function rMod(){
   <button class="btn ghost" id="mRos">Склад команд</button>
   <button class="btn ghost" id="mSkip">Пропустити поточний хід</button>`:''}
   <button class="btn ghost" id="ceOpen">Редагувати картки</button>
-  ${S.screen==='home'?`<div class="keys mupd"><b>Версія гри</b><span id="mUpdS">Встановлено: версія 2.5.2 від ${VTM_BUILD.slice(6,8)}.${VTM_BUILD.slice(4,6)} ${VTM_BUILD.slice(8,10)}:${VTM_BUILD.slice(10,12)}</span><button class="btn" id="mUpd">Оновити до останньої версії</button></div>`:''}`;
+  ${S.screen==='home'?`<div class="keys mupd"><b>Версія гри</b><span id="mUpdS">Встановлено: версія 2.5.3 від ${VTM_BUILD.slice(6,8)}.${VTM_BUILD.slice(4,6)} ${VTM_BUILD.slice(8,10)}:${VTM_BUILD.slice(10,12)}</span><button class="btn" id="mUpd">Оновити до останньої версії</button></div>`:''}`;
 }
 function modAct(b){
   if(busy)return;
@@ -5502,7 +5507,7 @@ function modAct(b){
   else{S.cur=i;S.turn={phase:cur().skip?'skip':'roll'};peek=false;rGame()}
   save();rMod();
 }
-const VTM_BUILD='202612231311';
+const VTM_BUILD='202612231334';
 async function updSite(){
   const b=$('#mUpd'),st=$('#mUpdS'),say=t=>{if(st)st.textContent=t};
   if(location.protocol==='file:'){say('Цей файл відкрито з комп’ютера. Оновлення працює на сайті anc-vtm-game.github.io');return}
@@ -6021,5 +6026,5 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 
 }
 </script>
-<div id="vtmVer" aria-hidden="true">версія 2.5.2</div></body>
+<div id="vtmVer" aria-hidden="true">версія 2.5.3</div></body>
 </html>

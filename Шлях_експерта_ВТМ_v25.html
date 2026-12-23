@@ -5502,7 +5502,7 @@ function modAct(b){
   else{S.cur=i;S.turn={phase:cur().skip?'skip':'roll'};peek=false;rGame()}
   save();rMod();
 }
-const VTM_BUILD='202612231248';
+const VTM_BUILD='202612231257';
 async function updSite(){
   const b=$('#mUpd'),st=$('#mUpdS'),say=t=>{if(st)st.textContent=t};
   if(location.protocol==='file:'){say('Цей файл відкрито з комп’ютера. Оновлення працює на сайті anc-vtm-game.github.io');return}
@@ -5511,13 +5511,13 @@ async function updSite(){
   try{
     const tu=top.location.href.split('#')[0].split('?')[0];
     let nf=location.pathname.split('/').pop();
-    if(top!==window){const ix=await (await fetch(tu,{cache:'reload'})).text();const m=ix.match(/<iframe[^>]*src="([^"]+)"/);if(m)nf=decodeURIComponent(m[1].split('/').pop().split('?')[0])}
+    if(top!==window){const ix=await (await fetch(tu,{cache:'reload'})).text();const m=ix.match(/<iframe[^>]*data-src="([^"]+)"/)||ix.match(/<iframe[^>]*src="([^"]+)"/);if(m)nf=decodeURIComponent(m[1].split('/').pop().split('?')[0])}
     const cf=decodeURIComponent(location.pathname.split('/').pop());
     const gu=new URL(encodeURIComponent(nf),location.href).href;
-    const g=await (await fetch(gu,{cache:'reload'})).text();
+    const g=await (await fetch(gu+'?t='+Date.now(),{cache:'no-store'})).text();
     const nb=(g.match(/VTM_BUILD='(\d+)'/)||[])[1];
     if(nf===cf&&nb===VTM_BUILD){say('У вас уже остання версія ✓');if(b){b.disabled=false;b.textContent='Перевірити ще раз'}return}
-    say('Знайдено нову версію. Оновлюю…');setTimeout(()=>top.location.reload(),500);
+    say('Знайдено нову версію. Оновлюю…');setTimeout(()=>{if(top!==window&&nf===cf){const fr=top.document.getElementById('g');if(fr){fr.src=gu+'?t='+Date.now();return}}top.location.reload()},500);
   }catch(e){say('Не вдалося перевірити: немає зʼєднання з сайтом');if(b){b.disabled=false;b.textContent='Спробувати ще раз'}}
 }
 function askUndo(){if(busy)return;if(!undo.length){toast('Немає дії, яку можна скасувати');return}$('#undoAsk').hidden=false;setTimeout(()=>{const y=$('#undoYes');if(y)y.focus()},30)}

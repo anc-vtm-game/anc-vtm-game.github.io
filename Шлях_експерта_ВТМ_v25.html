@@ -4631,7 +4631,7 @@ const CARDS={
 };
 // Дошка — замкнене коло: «Старт» і 47 клітинок. Колір клітинок 1–46 так само, як на дошці в Miro; 47 — на місці колишнього фінішу
 // Розкладка v23: категорії рівномірно по колу, частка клітинок ~ кількості карток (20/20/15/15/15), «Бонус» — 4 клітинки рівно через 12 (3, 15, 27, 39), по одній на кожен бік об’ємної дошки, не на спецклітинках
-const PATH='bgcymrbgymrgbycrmgybgrymgbcyrgbmygrybmcgyrbgymr';
+const PATH='bgmymrbgycrgbycrmgybgrymgbcyrgbmygrybmcgyrbgymr';
 const SPEC={5:'q',13:'q',18:'q',29:'q',45:'q',11:'p',35:'p',47:'p',9:'o',22:'o',31:'o',43:'o'};
 const SPN={q:'Черга в аптеці',p:'Передай клієнта',o:'Немає в наявності'};
 const LOOP=48;
@@ -5496,7 +5496,7 @@ function rMod(){
   <button class="btn ghost" id="mRos">Склад команд</button>
   <button class="btn ghost" id="mSkip">Пропустити поточний хід</button>`:''}
   <button class="btn ghost" id="ceOpen">Редагувати картки</button>
-  ${S.screen==='home'?`<div class="keys mupd"><b>Версія гри</b><span id="mUpdS">Встановлено: версія 2.5.3 від ${VTM_BUILD.slice(6,8)}.${VTM_BUILD.slice(4,6)} ${VTM_BUILD.slice(8,10)}:${VTM_BUILD.slice(10,12)}</span><button class="btn" id="mUpd">Оновити до останньої версії</button></div>`:''}`;
+  ${S.screen==='home'?`<div class="keys mupd"><b>Версія гри</b><span id="mUpdS">Встановлено: версія 2.5.4 від ${VTM_BUILD.slice(6,8)}.${VTM_BUILD.slice(4,6)} ${VTM_BUILD.slice(8,10)}:${VTM_BUILD.slice(10,12)}</span><button class="btn" id="mUpd">Оновити до останньої версії</button></div>`:''}`;
 }
 function modAct(b){
   if(busy)return;
@@ -5507,7 +5507,7 @@ function modAct(b){
   else{S.cur=i;S.turn={phase:cur().skip?'skip':'roll'};peek=false;rGame()}
   save();rMod();
 }
-const VTM_BUILD='202612231334';
+const VTM_BUILD='202612231342';
 async function updSite(){
   const b=$('#mUpd'),st=$('#mUpdS'),say=t=>{if(st)st.textContent=t};
   if(location.protocol==='file:'){say('Цей файл відкрито з комп’ютера. Оновлення працює на сайті anc-vtm-game.github.io');return}
@@ -6026,5 +6026,5 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 
 }
 </script>
-<div id="vtmVer" aria-hidden="true">версія 2.5.3</div></body>
+<div id="vtmVer" aria-hidden="true">версія 2.5.4</div></body>
 </html>

@@ -5497,11 +5497,12 @@ function modAct(b){
   if(busy)return;
   const i=+b.dataset.i,d=+b.dataset.d,t=S.teams[i];snap();
   if(b.dataset.m==='pts'){const p0=t.pts;t.pts=Math.max(0,t.pts+d);if(t.pts!==p0)logIt({m:'pts',an:i,d:t.pts-p0});rSide()}
-  else if(b.dataset.m==='pos'){const p0=dist(t),p1=Math.max(0,p0+d);t.pos=p1%LOOP;t.lap=Math.floor(p1/LOOP);if(p1!==p0)logIt({m:'pos',an:i,d:p1-p0});rSide();placeTokens();rBanner()}
+  else if(b.dataset.m==='pos'){const p0=dist(t),p1=Math.max(0,p0+d);t.pos=p1%LOOP;t.lap=Math.floor(p1/LOOP);if(p1!==p0)logIt({m:'pos',an:i,d:p1-p0});rSide();placeTokens();rBanner();
+    if(p1!==p0&&i===S.cur&&['landed','deck','card'].includes(S.turn.phase)){stopTick();landState(t.pos);Object.assign(S.turn,{card:null,o2:false,qok:null,t:TL(),run:false,started:false});peek=false;rGame()}}
   else{S.cur=i;S.turn={phase:cur().skip?'skip':'roll'};peek=false;rGame()}
   save();rMod();
 }
-const VTM_BUILD='202612231057';
+const VTM_BUILD='202612231248';
 async function updSite(){
   const b=$('#mUpd'),st=$('#mUpdS'),say=t=>{if(st)st.textContent=t};
   if(location.protocol==='file:'){say('Цей файл відкрито з комп’ютера. Оновлення працює на сайті anc-vtm-game.github.io');return}

@@ -5491,7 +5491,7 @@ function rMod(){
   <button class="btn ghost" id="mRos">Склад команд</button>
   <button class="btn ghost" id="mSkip">Пропустити поточний хід</button>`:''}
   <button class="btn ghost" id="ceOpen">Редагувати картки</button>
-  ${S.screen==='home'?`<div class="keys mupd"><b>Версія гри</b><span id="mUpdS">Встановлено: версія 2.5 від ${VTM_BUILD.slice(6,8)}.${VTM_BUILD.slice(4,6)} ${VTM_BUILD.slice(8,10)}:${VTM_BUILD.slice(10,12)}</span><button class="btn" id="mUpd">Оновити до останньої версії</button></div>`:''}`;
+  ${S.screen==='home'?`<div class="keys mupd"><b>Версія гри</b><span id="mUpdS">Встановлено: версія 2.5.1 від ${VTM_BUILD.slice(6,8)}.${VTM_BUILD.slice(4,6)} ${VTM_BUILD.slice(8,10)}:${VTM_BUILD.slice(10,12)}</span><button class="btn" id="mUpd">Оновити до останньої версії</button></div>`:''}`;
 }
 function modAct(b){
   if(busy)return;
@@ -5502,7 +5502,7 @@ function modAct(b){
   else{S.cur=i;S.turn={phase:cur().skip?'skip':'roll'};peek=false;rGame()}
   save();rMod();
 }
-const VTM_BUILD='202612231257';
+const VTM_BUILD='202612231300';
 async function updSite(){
   const b=$('#mUpd'),st=$('#mUpdS'),say=t=>{if(st)st.textContent=t};
   if(location.protocol==='file:'){say('Цей файл відкрито з комп’ютера. Оновлення працює на сайті anc-vtm-game.github.io');return}
@@ -6021,5 +6021,5 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 
 }
 </script>
-<div id="vtmVer" aria-hidden="true">версія 2.5</div></body>
+<div id="vtmVer" aria-hidden="true">версія 2.5.1</div></body>
 </html>
